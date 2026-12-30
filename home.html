@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>홈 페이지</title>
+  <style>
+    /* 1. 전체 기본 설정 */
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background-color: #f4f4f9;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      transition: background 0.3s ease;
+    }
+
+    /* 2. 상단 메뉴 바 스타일 */
+    .topnav {
+      overflow: hidden;
+      background-color: #333;
+      width: 100%;
+    }
+    .topnav a {
+      float: left;
+      color: #f2f2f2;
+      text-align: center;
+      padding: 14px 16px;
+      text-decoration: none;
+      font-size: 17px;
+    }
+    .topnav a:hover {
+      background-color: #ddd;
+      color: black;
+    }
+    .topnav a.active {
+      background-color: #04AA6D;
+      color: white;
+    }
+
+    /* 오른쪽 상단 로그인 영역 */
+    .topnav-right {
+      float: right;
+      display: flex;
+      align-items: center;
+      height: 48px;
+      padding-right: 16px;
+    }
+    .nav-login-btn {
+      background-color: #04AA6D;
+      color: white;
+      border: none;
+      padding: 7px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;
+      width: auto;
+      margin: 0;
+    }
+    .nav-login-btn:hover { opacity: 0.85; }
+    
+    .nav-user-info {
+      color: #f2f2f2;
+      font-size: 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-nickname {
+      color: #4ade80;
+      font-weight: bold;
+    }
+
+    /* 특별 계정 전용 '우와' 버튼 */
+    .wow-btn {
+      display: none; /* 기본 숨김 (냥뇽 계정일 때만 표시) */
+      background-color: #8b5cf6;
+      color: white;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      width: auto;
+      margin: 0;
+      box-shadow: 0 0 8px rgba(139, 92, 246, 0.7);
+    }
+    .wow-btn:hover { background-color: #7c3aed; }
+
+    .nav-logout-btn {
+      background-color: #f44336;
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      width: auto;
+      margin: 0;
+    }
+
+    /* 3. 메인 카드 박스를 가운데 정렬하기 위한 래퍼 */
+    .content-wrapper {
+      display: flex;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    /* 메인 카드 박스 */
+    .main-box {
+      width: 90%;
+      max-width: 1200px;
+      min-height: 70vh;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 { margin-top: 0; font-size: 20px; color: #333; }
+
+    /* 모달 팝업 스타일 */
+    .modal {
+      display: none; position: fixed; z-index: 10; left: 0; top: 0;
+      width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); padding-top: 60px;
+    }
+    .modal-content {
+      background-color: #fefefe; margin: 5% auto 15% auto; border: 1px solid #888;
+      width: 90%; max-width: 400px; border-radius: 8px; overflow: hidden;
+    }
+    .imgcontainer { text-align: right; padding: 10px 16px 0 0; }
+    .modal-body { padding: 16px; }
+    .close { color: #000; font-size: 30px; font-weight: bold; cursor: pointer; }
+    .close:hover { color: red; }
+    .animate { animation: animatezoom 0.4s; }
+    @keyframes animatezoom { from {transform: scale(0)} to {transform: scale(1)} }
+
+    /* 입력창 및 버튼 공통 */
+    input[type=text], input[type=password] {
+      width: 100%; padding: 12px 15px; margin: 8px 0 16px 0;
+      display: inline-block; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box;
+    }
+    .submit-btn {
+      background-color: #088d5c; color: white; padding: 12px 18px; margin: 8px 0;
+      border: none; border-radius: 5px; cursor: pointer; width: 100%; font-size: 15px; font-weight: bold;
+    }
+    .submit-btn:hover { opacity: 0.85; }
+    .cancelbtn {
+      width: auto; padding: 10px 18px; background-color: #c42c22; color: white;
+      border: none; border-radius: 5px; cursor: pointer; font-weight: bold;
+    }
+
+    /* '우와' 버튼 클릭 시 전체 화면을 덮는 오버레이 */
+    #wowOverlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      z-index: 9999;
+      background-color: white;
+      background-image: url('nyang.png');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- '우와' 이벤트용 전체 화면 오버레이 -->
+  <div id="wowOverlay"></div>
+
+  <!-- 상단 메뉴 바 -->
+  <div class="topnav">
+    <a class="active" href="home.html">홈</a>
+    <a href="comm.html">의견들</a>
+    <a href="draw.html">미니 그림판</a>
+
+    <!-- 오른쪽 상단 로그인 / 닉네임 표시 영역 -->
+    <div class="topnav-right">
+      <button id="openLoginBtn" class="nav-login-btn" onclick="document.getElementById('loginModal').style.display='block'">로그인</button>
+      
+      <div id="userInfoBox" class="nav-user-info">
+        <span><span id="displayNickname" class="nav-nickname"></span>님 환영합니다!</span>
+        <!-- 특별 계정(냥뇽)에게만 보이는 우와 버튼 -->
+        <button id="wowBtn" class="wow-btn" onclick="triggerGlobalWow()">우와</button>
+        <button class="nav-logout-btn" onclick="logout()">로그아웃</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 가운데 정렬되는 메인 영역 -->
+  <div class="content-wrapper">
+    <div class="main-box">
+      <h2>홈 페이지</h2>
+      <p>오른쪽 상단의 <b>로그인</b> 버튼을 눌러 닉네임을 입력해 보세요.</p>
+    </div>
+  </div>
+
+  <!-- 로그인 모달 창 -->
+  <div id="loginModal" class="modal">
+    <form class="modal-content animate" onsubmit="handleLogin(event)">
+      <div class="imgcontainer">
+        <span onclick="document.getElementById('loginModal').style.display='none'" class="close" title="닫기">&times;</span>
+      </div>
+      <div class="modal-body">
+        <h3 style="margin-top:0;">로그인</h3>
+        <label for="nicknameInput"><b>닉네임</b></label>
+        <input type="text" id="nicknameInput" placeholder="사용할 닉네임을 입력하세요" required>
+        
+        <label for="pswInput"><b>비밀번호</b></label>
+        <input type="password" id="pswInput" placeholder="비밀번호를 입력하세요" required>
+        
+        <button type="submit" class="submit-btn">로그인하기</button>
+        <button type="button" onclick="document.getElementById('loginModal').style.display='none'" class="cancelbtn">취소</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    // 1. 탭/창 간 실시간 통신 채널 생성
+    const wowChannel = new BroadcastChannel('site_wow_channel');
+
+    // 다른 탭에서 '우와' 신호가 오면 내 화면도 3초간 변경
+    wowChannel.onmessage = function(event) {
+      if (event.data === 'WOW_EVENT') {
+        showWowOverlay3Sec();
+      }
+    };
+
+    // 페이지 로드 시 로그인 상태 확인
+    window.onload = function() {
+      checkLoginStatus();
+    };
+
+    // 2. 로그인 처리 함수
+    function handleLogin(event) {
+      event.preventDefault();
+      const nickname = document.getElementById('nicknameInput').value.trim();
+      const password = document.getElementById('pswInput').value; // 공백 포함 정확히 비교
+
+      if (!nickname) return;
+
+      // 특별 계정 확인 (닉네임: 냥뇽 / 비밀번호: dPQl1255)
+      if (nickname === '냥뇽' && password === 'dPQl1255') {
+        localStorage.setItem('isSpecialNyang', 'true');
+        changeBackground5Sec(); // 배경화면 5초간 변경
+      } else {
+        localStorage.removeItem('isSpecialNyang');
+      }
+
+      localStorage.setItem('currentUser', nickname);
+
+      // 모달 닫기 및 입력창 초기화
+      document.getElementById('loginModal').style.display = 'none';
+      document.getElementById('nicknameInput').value = '';
+      document.getElementById('pswInput').value = '';
+
+      checkLoginStatus();
+    }
+
+    // 3. 배경화면 5초 동안 첨부 사진으로 바꾸는 함수
+    function changeBackground5Sec() {
+      document.body.style.backgroundImage = "url('nyang.png')";
+      setTimeout(() => {
+        document.body.style.backgroundImage = "none";
+        document.body.style.backgroundColor = "#f4f4f9";
+      }, 5000);
+    }
+
+    // 4. '우와' 버튼 클릭 시 모든 열린 창에 신호 보내기 + 내 화면 3초 변경
+    function triggerGlobalWow() {
+      wowChannel.postMessage('WOW_EVENT'); // 다른 탭/창에 전송
+      showWowOverlay3Sec();               // 현재 내 화면 실행
+    }
+
+    // 3초 동안 전체 화면이 첨부 사진으로 덮였다가 원래대로 복귀
+    function showWowOverlay3Sec() {
+      const overlay = document.getElementById('wowOverlay');
+      overlay.style.display = 'block';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+      }, 3000);
+    }
+
+    // 5. 로그아웃 처리 함수
+    function logout() {
+      localStorage.removeItem('currentUser');
+      localStorage.removeItem('isSpecialNyang');
+      checkLoginStatus();
+    }
+
+    // 6. 상단 바 UI 업데이트 (닉네임 및 '우와' 버튼 표시 여부)
+    function checkLoginStatus() {
+      const savedUser = localStorage.getItem('currentUser');
+      const isSpecial = localStorage.getItem('isSpecialNyang') === 'true';
+
+      const loginBtn = document.getElementById('openLoginBtn');
+      const userInfoBox = document.getElementById('userInfoBox');
+      const displayNickname = document.getElementById('displayNickname');
+      const wowBtn = document.getElementById('wowBtn');
+
+      if (savedUser) {
+        loginBtn.style.display = 'none';
+        userInfoBox.style.display = 'flex';
+        displayNickname.textContent = savedUser;
+
+        // 냥뇽 특별 계정이면 '우와' 버튼 표시
+        wowBtn.style.display = isSpecial ? 'inline-block' : 'none';
+      } else {
+        loginBtn.style.display = 'block';
+        userInfoBox.style.display = 'none';
+        wowBtn.style.display = 'none';
+      }
+    }
+
+    // 모달 바깥 배경 클릭 시 닫기
+    const modal = document.getElementById('loginModal');
+    window.onclick = function(event) {
+      if (event.target == modal) {
+        modal.style.display = 'none';
+      }
+    };
+  </script>
+
+</body>
+</html>
